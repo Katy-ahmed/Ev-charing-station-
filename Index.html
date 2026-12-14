@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EV Charging Station</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #eaf3ef;
+    color: #183c32;
+}
+
+.login-box {
+    width: 90%;
+    max-width: 400px;
+    background: white;
+    padding: 30px;
+    margin: 100px auto;
+    border-radius: 15px;
+    text-align: center;
+    box-shadow: 0 4px 15px #0002;
+}
+
+.login-box h1 {
+    color: #176b50;
+    margin-bottom: 20px;
+}
+
+input {
+    width: 100%;
+    padding: 13px;
+    margin: 10px 0;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+}
+
+button {
+    background: #176b50;
+    color: white;
+    border: none;
+    padding: 13px;
+    width: 100%;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-top: 12px;
+    font-size: 16px;
+}
+
+button:hover {
+    background: #12533e;
+}
+
+#error {
+    color: red;
+    margin-top: 12px;
+}
+
+#homePage {
+    display: none;
+}
+
+header {
+    background: #176b50;
+    color: white;
+    text-align: center;
+    padding: 25px;
+}
+
+nav {
+    background: #12533e;
+    padding: 15px;
+    text-align: center;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin: 15px;
+}
+
+.container {
+    max-width: 900px;
+    margin: 30px auto;
+    padding: 20px;
+}
+
+.card {
+    background: white;
+    padding: 30px;
+    border-radius: 15px;
+    text-align: center;
+    margin: 20px 0;
+}
+
+footer {
+    background: #176b50;
+    color: white;
+    text-align: center;
+    padding: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN PAGE -->
+<div class="login-box" id="loginPage">
+
+    <h1>EV Charging Station</h1>
+    <h3>Login</h3>
+
+    <input type="text" id="username"
+    placeholder="Enter Username">
+
+    <input type="password" id="password"
+    placeholder="Enter Password">
+
+    <button onclick="login()">Login</button>
+
+    <p id="error"></p>
+
+</div>
+
+<!-- HOME PAGE -->
+<div id="homePage">
+
+    <header>
+        <h1>EV Charging Station</h1>
+        <p>Electric Vehicle Charging Management System</p>
+    </header>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="invoices.html">Invoices</a>
+    </nav>
+
+    <div class="container">
+
+        <div class="card">
+            <h2>Welcome to EV Charging Station</h2>
+            <p>Manage your electric vehicle charging sessions.</p>
+        </div>
+
+        <div class="card">
+            <h2>Invoice Management</h2>
+            <p>View and manage your invoices.</p>
+            <button onclick="openInvoices()">
+                View Invoices
+            </button>
+        </div>
+
+        <div class="card">
+            <h2>Customer Support</h2>
+            <p>We are here to help you.</p>
+        </div>
+
+        <button onclick="logout()">Logout</button>
+
+    </div>
+
+    <footer>
+        EV Charging Station © 2026
+    </footer>
+
+</div>
+
+<script>
+
+function login() {
+
+    let username =
+    document.getElementById("username").value;
+
+    let password =
+    document.getElementById("password").value;
+
+    if (username === "admin" && password === "1234") {
+
+        document.getElementById("loginPage").style.display = "none";
+
+        document.getElementById("homePage").style.display = "block";
+
+    } else {
+
+        document.getElementById("error").innerText =
+        "Incorrect Username or Password!";
+
+    }
+}
+
+function openInvoices() {
+    window.location.href = "Invoices.html";
+}
+
+function logout() {
+    document.getElementById("homePage").style.display = "none";
+    document.getElementById("loginPage").style.display = "block";
+}
+
+</script>
+
+</body>
+</html>

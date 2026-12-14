@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>EV Invoices</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #eaf3ef;
+    padding: 20px;
+    color: #183c32;
+}
+
+.header {
+    background: #176b50;
+    color: white;
+    padding: 25px;
+    border-radius: 15px;
+    margin-bottom: 25px;
+}
+
+.header h1 {
+    font-size: 25px;
+}
+
+.header p {
+    margin-top: 10px;
+}
+
+.container {
+    background: white;
+    padding: 20px;
+    border-radius: 15px;
+}
+
+h2 {
+    margin-bottom: 15px;
+}
+
+input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    margin: 15px 0;
+    font-size: 15px;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+    width: 100%;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 750px;
+}
+
+th, td {
+    padding: 14px;
+    border-bottom: 1px solid #ddd;
+    text-align: left;
+}
+
+th {
+    background: #176b50;
+    color: white;
+}
+
+.paid {
+    color: green;
+    font-weight: bold;
+}
+
+.pending {
+    color: orange;
+    font-weight: bold;
+}
+
+button {
+    padding: 9px 13px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    margin: 3px;
+    color: white;
+    font-size: 13px;
+}
+
+.view-btn {
+    background: #176b50;
+}
+
+.print-btn {
+    background: #2878b5;
+}
+
+.close-btn {
+    background: #888;
+}
+
+button:hover {
+    opacity: 0.8;
+}
+
+/* Invoice card (shown on screen and used for printing) */
+#invoiceArea {
+    display: none;
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    margin-top: 25px;
+}
+
+#invoiceArea.open {
+    display: block;
+}
+
+#invoiceArea h2 {
+    text-align: center;
+    color: #176b50;
+    margin-bottom: 10px;
+}
+
+#invoiceArea h3 {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+#invoiceArea table {
+    min-width: 0;
+}
+
+#invoiceArea td {
+    border: 1px solid black;
+    padding: 12px;
+}
+
+#invoiceArea td:first-child {
+    font-weight: bold;
+    width: 40%;
+}
+
+#invoiceArea p {
+    margin-top: 25px;
+}
+
+.invoice-buttons {
+    margin-top: 20px;
+    text-align: center;
+}
+
+@media print {
+    body {
+        background: white;
+        padding: 0;
+    }
+
+    .header, .container, .invoice-buttons {
+        display: none;
+    }
+
+    #invoiceArea.open {
+        margin: 0;
+        padding: 30px;
+        border-radius: 0;
+    }
+}
+
+@media (max-width: 600px) {
+    body {
+        padding: 10px;
+    }
+
+    .header {
+        padding: 18px;
+    }
+
+    .container {
+        padding: 12px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <h1>EV Charging Station</h1>
+    <p>Invoice Management</p>
+</div>
+
+<div class="container">
+
+    <h2>Invoices</h2>
+
+    <input
+        type="text"
+        id="search"
+        placeholder="Search by Invoice ID or Car ID..."
+    >
+
+    <div class="table-wrapper">
+
+        <table id="invoiceTable">
+
+            <thead>
+                <tr>
+                    <th>Invoice ID</th>
+                    <th>Car ID</th>
+                    <th>Charger</th>
+                    <th>Duration</th>
+                    <th>Energy</th>
+                    <th>Price</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <tr>
+                    <td>INV001</td>
+                    <td>CAR101</td>
+                    <td>Fast</td>
+                    <td>45 min</td>
+                    <td>30 kWh</td>
+                    <td>150 EGP</td>
+                    <td class="paid">Paid</td>
+                    <td>
+                        <button class="view-btn" onclick="viewInvoice('INV001')">View</button>
+                        <button class="print-btn" onclick="printInvoice('INV001')">Print</button>
+                    </td>
+                </tr>
+      <tr>
+                    <td>INV002</td>
+                    <td>CAR102</td>
+                    <td>Slow</td>
+                    <td>90 min</td>
+                    <td>20 kWh</td>
+                    <td>100 EGP</td>
+                    <td class="pending">Pending</td>
+                    <td>
+                        <button class="view-btn" onclick="viewInvoice('INV002')">View</button>
+                        <button class="print-btn" onclick="printInvoice('INV002')">Print</button>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>INV003</td>
+                    <td>CAR103</td>
+                    <td>Fast</td>
+                    <td>35 min</td>
+                    <td>25 kWh</td>
+                    <td>125 EGP</td>
+                    <td class="paid">Paid</td>
+                    <td>
+                        <button class="view-btn" onclick="viewInvoice('INV003')">View</button>
+                        <button class="print-btn" onclick="printInvoice('INV003')">Print</button>
+                    </td>
+                </tr>
+
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Filled by JavaScript -->
+<div id="invoiceArea"></div>
+
+<script>
+
+var LABELS = ["Invoice ID", "Car ID", "Charger", "Duration", "Energy", "Price", "Status"];
+
+
+// Find the table row of an invoice by its ID
+function findRow(id) {
+    var rows = document.querySelectorAll("#invoiceTable tbody tr");
+
+    for (var i = 0; i < rows.length; i++) {
+        if (rows[i].cells[0].innerText.trim() === id) {
+            return rows[i];
+        }
+    }
+
+    return null;
+}
+
+
+// Search invoices
+var search = document.getElementById("search");
+
+search.addEventListener("input", function () {
+
+    var value = search.value.toLowerCase();
+    var rows = document.querySelectorAll("#invoiceTable tbody tr");
+
+    rows.forEach(function (row) {
+        var invoiceId = row.cells[0].innerText.toLowerCase();
+        var carId = row.cells[1].innerText.toLowerCase();
+
+        if (invoiceId.indexOf(value) !== -1 || carId.indexOf(value) !== -1) {
+            row.style.display = "";
+        } else {
+            row.style.display = "none";
+        }
+    });
+
+});
+
+
+// Build the invoice card on the page (DOM only, no HTML strings)
+function showInvoice(id) {
+
+    var row = findRow(id);
+
+    if (!row) {
+        alert("Invoice not found!");
+        return false;
+    }
+
+    var area = document.getElementById("invoiceArea");
+    area.textContent = "";
+
+    var title = document.createElement("h2");
+    title.textContent = "EV CHARGING STATION";
+    area.appendChild(title);
+
+    var subtitle = document.createElement("h3");
+    subtitle.textContent = "INVOICE";
+    area.appendChild(subtitle);
+
+    var table = document.createElement("table");
+
+    for (var i = 0; i < LABELS.length; i++) {
+        var tr = document.createElement("tr");
+
+        var tdLabel = document.createElement("td");
+        tdLabel.textContent = LABELS[i];
+
+        var tdValue = document.createElement("td");
+        tdValue.textContent = row.cells[i].innerText;
+
+        tr.appendChild(tdLabel);
+        tr.appendChild(tdValue);
+        table.appendChild(tr);
+    }
+
+    area.appendChild(table);
+
+    var thanks = document.createElement("p");
+    thanks.textContent = "Thank you for using our EV Charging Station.";
+    area.appendChild(thanks);
+
+    var buttons = document.createElement("div");
+    buttons.className = "invoice-buttons";
+
+    var printBtn = document.createElement("button");
+    printBtn.className = "print-btn";
+    printBtn.textContent = "Print";
+    printBtn.onclick = function () {
+        window.print();
+    };
+
+    var closeBtn = document.createElement("button");
+    closeBtn.className = "close-btn";
+    closeBtn.textContent = "Close";
+    closeBtn.onclick = function () {
+        area.className = "";
+        area.textContent = "";
+    };
+
+    buttons.appendChild(printBtn);
+    buttons.appendChild(closeBtn);
+    area.appendChild(buttons);
+
+    area.className = "open";
+    area.scrollIntoView({ behavior: "smooth" });
+
+    return true;
+}        
+    
+// View invoice
+function viewInvoice(id) {
+    showInvoice(id);
+}
+
+
+// Print invoice: show it first, then open the print dialog
+function printInvoice(id) {
+
+    if (!showInvoice(id)) {
+        return;
+    }
+
+    setTimeout(function () {
+        try {
+            window.print();
+        } catch (e) {
+            alert("Printing is not supported here. Open the file in Chrome to print.");
+        }
+    }, 400);
+}
+
+</script>
+
+</body>
+</html>    
+
+
